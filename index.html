@@ -75,9 +75,11 @@ a[data-tab]{display:inline-block;padding:10px 0}
 .nw{white-space:nowrap}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:3px 2px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
+.chips.ml{-webkit-mask-image:linear-gradient(90deg,transparent,#000 44px);mask-image:linear-gradient(90deg,transparent,#000 44px)}
+.chips.mr{-webkit-mask-image:linear-gradient(270deg,transparent,#000 44px);mask-image:linear-gradient(270deg,transparent,#000 44px)}
+.chips.ml.mr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent)}
 .chips button{flex:none;min-width:46px;height:44px;color:var(--ink);border-radius:6px;border:1px solid var(--border);background:var(--bg);font-family:var(--disp);font-weight:600;font-size:22px;cursor:pointer}
 .chips button:hover{background:var(--surface)}
-.chips button.now{border:2px solid var(--navy)}
 .chips button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
 
 /* signature: the scoreboard. The only navy-and-gold block below the masthead. */
@@ -88,8 +90,12 @@ a[data-tab]{display:inline-block;padding:10px 0}
 .pc .pr{font-size:16px;color:#cdd7e4}
 .mid{text-align:center}
 .mid .vs{font-family:var(--disp);font-size:30px;color:#cdd7e4}
-.mid .sc{font-family:var(--disp);font-weight:700;font-size:clamp(52px,10vw,96px);line-height:1;color:var(--gold);white-space:nowrap}
-.mid .lbl{font-size:16px;color:#cdd7e4;margin-top:4px}
+.face .sc{font-family:var(--disp);font-weight:700;font-size:clamp(52px,9vw,88px);line-height:1;color:var(--gold);margin-top:6px}
+.mid .lbl{font-size:16px;line-height:1.25;color:#cdd7e4}
+.face:has(.sc){align-items:stretch}
+.face:has(.sc) .pc{display:flex;flex-direction:column}
+.face:has(.sc) .sc{margin-top:auto;padding-top:6px}
+.face:has(.sc) .mid{align-self:end;padding-bottom:clamp(12px,2.4vw,26px)}
 /* league leaders (shown before a name is chosen): three ruled lines, not three cards */
 .leaders{border-top:2px solid var(--ink)}
 .leaders .pc{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:baseline;text-align:left;padding:10px 0;border-bottom:1px solid var(--border)}
@@ -184,6 +190,10 @@ details.mu.me summary{background:var(--you)}
 .mu .p.lost{font-weight:400;color:var(--muted)}
 .mu .m .lo{color:var(--muted)}
 .mu .m{font-family:var(--disp);font-weight:700;font-size:clamp(26px,4vw,34px);white-space:nowrap;text-align:center}
+.mu .m:not(.vs){display:grid;grid-template-columns:1fr 1px 1fr;gap:12px;align-items:center;min-width:76px}
+.mu .m i{height:26px;background:var(--border)}
+details.mu[open]>summary .m i{background:#51637d}
+.muhead{max-width:none;margin:14px 0 4px;text-align:center;padding-right:30px;font-size:15px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
 .mu .body{padding:2px 10px 16px;background:var(--surface)}
 .mu .body .picks tbody.g{border-top-color:#c3c9d2}
 details.mu.me:not([open])>summary:hover{background:var(--you)}
@@ -265,9 +275,10 @@ details.row.me>summary:hover{background:var(--you)}
 
 @media (max-width:760px){
   .top{padding-top:calc(env(safe-area-inset-top,0px) + 10px);padding-bottom:10px}
-  .top .wrap{flex-wrap:nowrap;gap:14px}
-  .top h1{font-size:40px}
-  .top .sub{display:none}
+  .top .wrap{flex-wrap:wrap;gap:6px 14px}
+  .top .wrap>div:first-child{display:contents}
+  .top h1{font-size:34px}
+  .top .sub{order:3;flex-basis:100%;margin:0;font-size:15px}
   .who{flex:1;flex-wrap:nowrap;justify-content:flex-end}
   .who label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .who select{width:100%;max-width:260px}
@@ -389,7 +400,10 @@ details.row.me>summary:hover{background:var(--you)}
     $("chips").innerHTML=D.weeks.map(w=>`<button type="button" class="${w.week===D.currentWeek?"now":""}" aria-pressed="${w.week===week}" aria-label="Week ${w.week}${w.week===D.currentWeek?", this week":""}" data-w="${w.week}">${w.week}</button>`).join("");
     const on=$("chips").querySelector("[aria-pressed=true]");
     if(on) $("chips").scrollLeft=on.offsetLeft-$("chips").clientWidth/2+24;
+    edges();
   }
+  function edges(){ const c=$("chips"); c.classList.toggle("ml",c.scrollLeft>4); c.classList.toggle("mr",c.scrollLeft+c.clientWidth<c.scrollWidth-4); }
+  $("chips").addEventListener("scroll",edges,{passive:true}); addEventListener("resize",edges);
   document.addEventListener("click",e=>{
     const t=e.target.closest("[data-tab]"); if(t){ e.preventDefault(); go(t.dataset.tab); return; }
     const j=e.target.closest("[data-jump]"); if(j){ const el=$(j.dataset.jump); if(el) el.scrollIntoView({block:"start"}); return; }
@@ -454,12 +468,13 @@ details.row.me>summary:hover{background:var(--you)}
       grp("Different picks",diff,tally)+grp("Same picks",same)}</table>${tiebreak(w,a,b,la,lb,m)}`;
   }
   const partial=w=>{ const n=w.games.filter(g=>w.picksIn.includes(g.id)).length;
-    return n&&n<w.games.length?`<p class="sm dim">Picks are in for ${n} of ${w.games.length} games.</p>`:""; };
+    return n&&n<w.games.length?`<p class="sm dim">Picks are posted for ${n} of ${w.games.length} games. The rest post after Saturday's deadline.</p>`:""; };
   const started=w=>w.games.some(g=>g.winner);
 
   /* The week's winner, as the commissioner announces it: most correct picks, then the MNF points tiebreaker. */
   const wonWk=w=>!!me&&w.complete&&(w.winners||[]).includes(me);
   const list=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+  const iqHow=()=>`A $10 bet on every pick: moneyline for each game, the spread at −110 for Monday night. Most profit is the highest Pick IQ, so an underdog that wins counts for more than a favorite. 100 is average. ${D.season_odds.weeks.length?"Through Week "+D.season_odds.weeks[D.season_odds.weeks.length-1]+".":""}`;
   function yours(){
     const w=WK[week], el=$("yoursIn");
     if(!me){
@@ -486,9 +501,9 @@ details.row.me>summary:hover{background:var(--you)}
       else line=!started(w)?`You play ${nm(opp)}.`:my>their?`You lead ${nm(opp)}.`:my<their?`You trail ${nm(opp)}.`:`You and ${nm(opp)} are tied.`;
       if(wonWk(w)) line+=" You won the week.";
       body=`<p class="say">${line}</p>
-        <div class="face">${card(me,"You")}
-          <div class="mid">${started(w)?`<div class="sc num">${my}–${their}</div><div class="lbl">correct picks</div>`:`<div class="vs">VS</div>`}</div>
-          ${card(opp,"Opponent")}</div>
+        <div class="face">${card(me,"You").replace(/<\/div>$/,started(w)?`<div class="sc num">${my}</div></div>`:"</div>")}
+          <div class="mid">${started(w)?`<div class="lbl">correct<br>picks</div>`:`<div class="vs">VS</div>`}</div>
+          ${card(opp,"Opponent").replace(/<\/div>$/,started(w)?`<div class="sc num">${their}</div></div>`:"</div>")}</div>
         ${partial(w)}
         <div>${compare(w,me,opp,"You",first(opp),m)}</div>`;
     }
@@ -496,7 +511,8 @@ details.row.me>summary:hover{background:var(--you)}
     const wonWks=D.weeks.filter(wonWk).map(x=>x.week);
     if(q&&q.weeks.length){
       strip=`<h3>Your season</h3>
-        <p>Record ${rec(me)}. ${ST[me].correct} correct picks.${wonWks.length?` Won Week${wonWks.length>1?"s":""} ${list(wonWks)}.`:""}${q.iq!=null?` Pick IQ ${q.iq} (${ord(q.rank)} of ${INS.people.length}). <a href="#iq" data-tab="iq">What's Pick IQ?</a>`:""}</p>
+        <p>Record ${rec(me)}. ${ST[me].correct} correct picks.${wonWks.length?` Won Week${wonWks.length>1?"s":""} ${list(wonWks)}.`:""}${q.iq!=null?` Pick IQ ${q.iq} (${ord(q.rank)} of ${INS.people.length}).`:""}</p>
+        ${q.iq!=null?`<details class="how" data-k="iqwhat"><summary>What's Pick IQ?</summary><p>${iqHow()}</p></details>`:""}
         <ul class="strip">${q.weeks.map(x=>`<li><button type="button" class="${x.res}" data-w="${x.week}" aria-current="${x.week===week}" aria-label="Week ${x.week}: ${x.res==="W"?"beat "+esc(P[x.opp]||""):x.res==="L"?"lost to "+esc(P[x.opp]||""):x.res==="T"?"tied "+esc(P[x.opp]||""):"bye"}, ${x.right} correct picks"><small>Wk ${x.week}</small><b>${x.res==="off"?"BYE":x.res}</b><small>${x.right}</small></button></li>`).join("")}</ul>`;
     }
     el.innerHTML=head+body+strip;
@@ -539,7 +555,7 @@ details.row.me>summary:hover{background:var(--you)}
       const mine=me&&(m.a===me||m.b===me), lab=t=>t===me?"You":first(m.a)===first(m.b)?nm(t):first(t);
       return `<details class="mu ${mine?"me":""}" data-k="mu-${week}-${m.a}"><summary>
         <span class="p ${side(m,m.a)}">${nm(m.a)}</span>
-        <span class="m num ${s?"":"vs"}">${s?`${num(m,m.a,m.aScore)}–${num(m,m.b,m.bScore)}`:"vs."}</span>
+        <span class="m num ${s?"":"vs"}">${s?`${num(m,m.a,m.aScore)}<i></i>${num(m,m.b,m.bScore)}`:"vs."}</span>
         <span class="p r ${side(m,m.b)}">${nm(m.b)}</span>
       </summary><div class="body">${compare(w,m.a,m.b,lab(m.a),lab(m.b),m)}</div></details>`;
     }).join("");
@@ -550,6 +566,7 @@ details.row.me>summary:hover{background:var(--you)}
     $("muIn").innerHTML=`<h2>Week ${week} matchups</h2>
       ${w.complete||live?`<p class="lede">${w.complete?"Final.":"Live."}</p>`:""}
       ${partial(w)}
+      ${s?`<p class="muhead">Correct picks</p>`:""}
       <div class="mus">${rows}</div>
       ${w.off.length?`<p class="off"><b>On bye:</b> ${w.off.map(nm).join(", ")}.</p>`:""}
       <h3>NFL games</h3>
@@ -608,7 +625,7 @@ details.row.me>summary:hover{background:var(--you)}
     const vAt=V?rows.findIndex(r=>r.dollars<V.dollars):-1;
     const list=rows.map((r,i)=>(i===vAt?vegas:"")+`<details class="row ${r.team===me?"me":""}" data-k="iq-${r.team}" ${r.team===me?"open":""}><summary>
         <span class="rk num">${r.rank}</span>
-        <span class="nm">${nm(r.team)}<small>${money(r.dollars)}</small></span>
+        <span class="nm">${nm(r.team)}<small>${money(r.dollars)}${i?"":" profit at $10 a pick"}</small></span>
         <span class="bar" aria-hidden="true"><i style="width:${x(r.iq).toFixed(1)}%"></i><u style="left:${x(100).toFixed(1)}%"></u></span>
         <span class="q num">${r.iq}</span></summary>
       <div class="back">
@@ -625,9 +642,8 @@ details.row.me>summary:hover{background:var(--you)}
       </div></details>`).join("")+(V&&vAt<0?vegas:"");
     el.innerHTML=`<h2>Pick IQ</h2>
       <p class="lede">Who's beating the odds. 100 is average.</p>
-      <details class="how" data-k="how"><summary>How Pick IQ works</summary>
-      <p>A $10 bet on every pick: moneyline for each game, the spread at −110 for Monday night. Most profit is the highest Pick IQ, so an underdog that wins counts for more than a favorite. ${D.season_odds.weeks.length?"Through Week "+D.season_odds.weeks[D.season_odds.weeks.length-1]+".":""}</p></details>
-      <div class="bhead"><span>Profit at $10 a pick</span><span>Pick IQ</span></div>
+      <details class="how" data-k="how"><summary>How Pick IQ works</summary><p>${iqHow()}</p></details>
+      <div class="bhead"><span>Name</span><span>Pick IQ</span></div>
       <div class="board">${list}</div>
       ${INS.crowdGames?`<h3>Consensus pick</h3><p class="say num">${INS.crowdRight}–${INS.crowdGames-INS.crowdRight} (${pct(INS.crowdRight/INS.crowdGames)})</p>`:""}`;
   }
@@ -649,7 +665,7 @@ details.row.me>summary:hover{background:var(--you)}
         :par.hit?`$${par.stake} · <span class="ok">Won ${toWin(par.stake,par.pays10)}</span>`:`<span class="no">Lost $${par.stake}</span>`}</p>`;
       body=(L.length?`<ol class="bets">${L.map((l,i)=>`<li><span class="bn num">${i+1}</span>
             <div><div class="bt">${tm(l.team)} <span class="num nw">${l.spread?(l.line!=null?fmtLn(l.line):"against the spread"):"moneyline "+odds(l.ml)}</span>${tick(l)}</div>
-            <div class="why">${at(l)}${l.spread?"":`Implied probability ${pct(l.oddsChance)}. `}${l.agree} of our top ${l.of} picked them.</div></div>
+            <div class="why">${at(l)}${l.spread?"":`Sportsbooks give them a ${pct(l.oddsChance)} chance. `}${l.agree} of our top ${l.of} picked them.</div></div>
             <span class="bp">${l.tie?`<span class="dim">$${l.stake}</span><br>Push`:l.won===true?`<span class="dim">$${l.stake}</span><br><span class="ok">Won ${toWin(l.stake,l.pays10)}</span>`:l.won===false?`<span class="no">Lost $${l.stake}</span>`:`$${l.stake} to win <b>${toWin(l.stake,l.pays10)}</b>`}</span></li>`).join("")}</ol>`:"")
         +(pend?`<p class="say" style="margin-top:14px">${L.length?"The final three post once all picks are in.":"Best bets post once all picks are in."}</p>`:"")
         +parlay
@@ -662,7 +678,7 @@ details.row.me>summary:hover{background:var(--you)}
     const psum=f=>PH.reduce((a,h)=>a+f(h.parlay),0);
     const row=(name,w,l,staked,net)=>`<tr><td>${name}</td><td class="n">${w}–${l}</td><td class="n st">$${Math.round(staked).toLocaleString()}</td><td class="n ${!staked?"":net>=0?"ok":"no"}">${!staked?"–":(net>=0?"+":"−")+usd(Math.abs(net))}</td><td class="n ${net>=0?"ok":"no"}">${staked?(net>=0?"+":"−")+Math.abs(Math.round(net/staked*100))+"%":"–"}</td></tr>`;
     el.innerHTML=`<h2>Week ${week} best bets</h2>
-      <p class="lede" style="max-width:760px">Where our top 10 by Pick IQ disagree most with the odds.</p>
+      <p class="lede" style="max-width:760px">The teams our top 10 pickers like more than the sportsbooks do. No real money is bet.</p>
       ${body}
       <h3>Season record</h3>
       ${W+Lo?`<div class="scroll" style="max-width:760px"><table class="rec"><thead><tr><th>Bet</th><th class="n">W–L</th><th class="n st">Wagered</th><th class="n">Profit</th><th class="n">ROI</th></tr></thead><tbody>
