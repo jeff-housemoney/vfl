@@ -244,9 +244,9 @@ details.row.me>summary:hover{background:var(--you)}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;margin:0 0 16px}
 .stats div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 0;border-bottom:1px solid var(--border)}
 .stats dt{color:var(--muted)}
-.tip{position:relative;width:24px;height:24px;margin-left:4px;padding:0;border:1px solid var(--muted);border-radius:50%;background:var(--bg);color:var(--navy);font:600 15px/1 var(--body);cursor:pointer;vertical-align:1px}
-.tip::before{content:"";position:absolute;inset:-10px}
-.tip span{display:none;position:absolute;left:-8px;top:calc(100% + 8px);z-index:5;width:min(260px,70vw);padding:10px 12px;border-radius:6px;background:var(--navy);color:#fff;font:400 16px/1.4 var(--body);text-align:left}
+.stats div{position:relative}
+.tip{width:28px;height:28px;margin-left:4px;padding:0;border:1px solid var(--muted);border-radius:50%;background:var(--bg);color:var(--navy);font:600 15px/1 var(--body);cursor:pointer;vertical-align:1px}
+.tip span{display:none;position:absolute;left:0;right:0;top:calc(100% + 2px);z-index:5;padding:10px 12px;border-radius:6px;background:var(--navy);color:#fff;font:400 16px/1.4 var(--body);text-align:left}
 .tip:hover span,.tip:focus span{display:block}
 .stats dd{margin:0;font-weight:600;text-align:right}
 .stats dd small{font-size:16px;font-weight:400;color:var(--muted)}
