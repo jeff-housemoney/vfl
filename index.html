@@ -244,6 +244,10 @@ details.row.me>summary:hover{background:var(--you)}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;margin:0 0 16px}
 .stats div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 0;border-bottom:1px solid var(--border)}
 .stats dt{color:var(--muted)}
+.tip{position:relative;width:24px;height:24px;margin-left:4px;padding:0;border:1px solid var(--muted);border-radius:50%;background:var(--bg);color:var(--navy);font:600 15px/1 var(--body);cursor:pointer;vertical-align:1px}
+.tip::before{content:"";position:absolute;inset:-10px}
+.tip span{display:none;position:absolute;left:-8px;top:calc(100% + 8px);z-index:5;width:min(260px,70vw);padding:10px 12px;border-radius:6px;background:var(--navy);color:#fff;font:400 16px/1.4 var(--body);text-align:left}
+.tip:hover span,.tip:focus span{display:block}
 .stats dd{margin:0;font-weight:600;text-align:right}
 .stats dd small{font-size:16px;font-weight:400;color:var(--muted)}
 .wk{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px;max-width:840px}
@@ -633,7 +637,7 @@ details.row.me>summary:hover{background:var(--you)}
         <dl class="stats">
           <div><dt>Correct picks</dt><dd>${r.right} <small>of ${r.graded} (${pct(r.right/r.graded)})</small></dd></div>
           <div><dt>Upsets called</dt><dd>${r.longWins} <small>of ${r.longPicks} underdog picks</small></dd></div>
-          <div><dt>With the consensus</dt><dd>${r.crowdPct!=null?pct(r.crowdPct):"–"}</dd></div>
+          <div><dt>With the consensus <button type="button" class="tip" aria-label="What does this mean?">i<span role="tooltip">How often they picked the same team as most of the league. Not the Vegas favorite.</span></button></dt><dd>${r.crowdPct!=null?pct(r.crowdPct):"–"}</dd></div>
           <div><dt>Profit at $10 a pick</dt><dd>${money(r.dollars)}</dd></div>
           <div><dt>Best week</dt><dd>${r.best?`${r.best.right} <small>of ${r.best.of}, Week ${r.best.week}</small>`:"–"}</dd></div>
           <div><dt>Worst week</dt><dd>${r.worst?`${r.worst.right} <small>of ${r.worst.of}, Week ${r.worst.week}</small>`:"–"}</dd></div>
