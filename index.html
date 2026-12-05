@@ -244,6 +244,12 @@ details.row.me>summary:hover{background:var(--you)}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;margin:0 0 16px}
 .stats div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 0;border-bottom:1px solid var(--border)}
 .stats dt{color:var(--muted)}
+.dogs{margin:-6px 0 14px}
+details.row .dogs summary{display:flex;justify-content:flex-start;padding:10px 0;background:none}
+details.row .dogs summary::after{justify-self:auto;border-color:var(--navy)}
+.dogs ul{list-style:none;margin:0 0 6px;padding:0;max-width:520px;border-top:1px solid var(--border)}
+.dogs li{display:grid;grid-template-columns:54px minmax(0,1fr) 28px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--border)}
+.dogs .ok,.dogs .no{font-size:24px;font-weight:700;line-height:1;text-align:center}
 .stats div{position:relative}
 .tip{width:28px;height:28px;margin-left:4px;padding:0;border:1px solid var(--muted);border-radius:50%;background:var(--bg);color:var(--navy);font:600 15px/1 var(--body);cursor:pointer;vertical-align:1px}
 .tip span{display:none;position:absolute;left:0;right:0;top:calc(100% + 2px);z-index:5;padding:10px 12px;border-radius:6px;background:var(--navy);color:#fff;font:400 16px/1.4 var(--body);text-align:left}
@@ -638,10 +644,13 @@ details.row.me>summary:hover{background:var(--you)}
           <div><dt>Correct picks</dt><dd>${r.right} <small>of ${r.graded} (${pct(r.right/r.graded)})</small></dd></div>
           <div><dt>Upsets called</dt><dd>${r.longWins} <small>of ${r.longPicks} underdog picks</small></dd></div>
           <div><dt>With the consensus <button type="button" class="tip" aria-label="What does this mean?">i<span role="tooltip">How often they picked the same team as most of the league. Not the Vegas favorite.</span></button></dt><dd>${r.crowdPct!=null?pct(r.crowdPct):"–"}</dd></div>
+          <div><dt>Picked the favorite</dt><dd>${r.favPct!=null?pct(r.favPct):"–"}</dd></div>
           <div><dt>Profit at $10 a pick</dt><dd>${money(r.dollars)}</dd></div>
           <div><dt>Best week</dt><dd>${r.best?`${r.best.right} <small>of ${r.best.of}, Week ${r.best.week}</small>`:"–"}</dd></div>
           <div><dt>Worst week</dt><dd>${r.worst?`${r.worst.right} <small>of ${r.worst.of}, Week ${r.worst.week}</small>`:"–"}</dd></div>
         </dl>
+        ${(r.dogs||[]).length?`<details class="how dogs" data-k="dogs-${r.team}"><summary>Underdog picks (${r.longWins} of ${r.dogs.length} won)</summary><ul>${
+          r.dogs.map(d=>`<li><span class="dim">Wk ${d.week}</span><span>${tm(d.team)} <span class="num dim">${(d.ml>0?"+":"−")+Math.abs(d.ml)}</span> <span class="dim">vs. ${tn(d.opp)}</span></span>${d.won?`<span class="ok" role="img" aria-label="won">✓</span>`:`<span class="no" role="img" aria-label="lost">✗</span>`}</li>`).join("")}</ul></details>`:""}
         <div class="wk" role="list" aria-label="Week by week">${r.weeks.map(k=>`<div role="listitem" class="${k.res}" aria-label="Week ${k.week}: ${k.res==="W"?"beat "+esc(P[k.opp]||""):k.res==="L"?"lost to "+esc(P[k.opp]||""):k.res==="T"?"tied "+esc(P[k.opp]||""):"bye"}, ${k.right} correct picks">Wk ${k.week}<b>${k.res==="off"?"BYE":k.res}</b>${k.right}</div>`).join("")}</div>
       </div></details>`).join("")+(V&&vAt<0?vegas:"");
     el.innerHTML=`<h2>Pick IQ</h2>
