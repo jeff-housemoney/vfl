@@ -220,6 +220,7 @@ p.off{margin-top:14px}
 .tag{font-size:16px;color:var(--muted);white-space:nowrap}
 .div .tag{display:block}
 .tag.ls{color:var(--navy);font-weight:600}
+.tag.ok{color:var(--good);font-weight:600}.tag.no{color:var(--bad);font-weight:600}
 
 /* pick iq */
 .bhead{display:flex;justify-content:space-between;margin-top:16px;padding:0 40px 6px 62px;font-size:15px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
@@ -583,17 +584,21 @@ details.row .dogs summary::after{justify-self:auto;border-color:var(--navy)}
       <table class="picks games"><colgroup><col><col class="cs"><col class="cc"></colgroup><thead><tr><th colspan="2">Game</th><th class="c">Picks</th></tr></thead>${games}</table>`;
   }
 
+  const CL={bye:"Clinched first-round bye",division:"Clinched division",playoff:"Clinched playoff spot"};
+  function clinch(r){
+    return CL[r.clinch]?` <span class="tag ok">✓ ${CL[r.clinch]}</span>`:r.clinch==="out"?` <span class="tag no">✗ Eliminated</span>`:"";
+  }
   function standings(){
     const order=["East","North","South","West"];
     const blocks=order.flatMap(dv=>["AFC","NFC"].map(c=>{
       const rows=D.standings.filter(r=>r.conf===c&&r.div===dv).sort((a,b)=>b.w-a.w||a.l-b.l||b.correct-a.correct);
       return `<div class="div ${rows.some(r=>r.team===me)?"mine":""}"><table><thead><tr><th scope="col">${c} ${dv}</th><th scope="col" class="n">W–L</th><th scope="col" class="n">Correct picks</th></tr></thead><tbody>${
-        rows.map(r=>`<tr class="${r.team===me?"me":""}"><td>${esc(r.owner)}${/Wild/.test(r.status||"")?` <span class="tag">Wild card</span>`:""}</td><td class="n">${r.w}–${r.l}</td><td class="n">${r.correct}</td></tr>`).join("")
+        rows.map(r=>`<tr class="${r.team===me?"me":""}"><td>${esc(r.owner)}${clinch(r)||(/Wild/.test(r.status||"")?` <span class="tag">Wild card</span>`:"")}</td><td class="n">${r.w}–${r.l}</td><td class="n">${r.correct}</td></tr>`).join("")
       }</tbody></table></div>`;
     }));
     const done=D.weeks.filter(w=>w.complete).map(w=>w.week);
     const B=D.bracket||{};
-    const slot=(c,i)=>{ const t=B[c].seeds[i]; return t?`<div class="${t===me?"me":""}"><span class="sd num">${i+1}</span><span class="who2">${nm(t)}</span><span class="dim num">${rec(t)}</span></div>`:""; };
+    const slot=(c,i)=>{ const t=B[c].seeds[i]; return t?`<div class="${t===me?"me":""}"><span class="sd num">${i+1}</span><span class="who2">${nm(t)}${clinch(D.standings.find(r=>r.team===t)||{}).replace("✗ Eliminated","")}</span><span class="dim num">${rec(t)}</span></div>`:""; };
     const conf=c=>!B[c]||B[c].seeds.length<7?"":`<div><h4>${c}</h4><div class="seeds">
       <div class="pair"><span class="lab">First-round bye</span>${slot(c,0)}</div>
       ${[[1,6],[2,5],[3,4]].map(([a,b])=>`<div class="pair">${slot(c,a)}${slot(c,b)}</div>`).join("")}</div>
